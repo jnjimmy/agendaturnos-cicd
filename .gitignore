@@ -1,0 +1,20 @@
+# Archivos del sistema operativo y del editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Imágenes exportadas y comprimidos (no se versionan)
+*.tar
+*.tar.gz
+*.zip
+
+# Variables de entorno y credenciales: nunca se suben al repositorio
+.env
+.env.*
+*.pem
+*.key
+
+# Cachés
+__pycache__/
+node_modules/

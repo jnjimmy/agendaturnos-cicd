@@ -1,0 +1,8 @@
+# Solo src/ entra en la imagen; se excluye todo lo demás del contexto de construcción
+.git
+.github
+evidencias
+*.md
+*.zip
+*.tar
+*.tar.gz

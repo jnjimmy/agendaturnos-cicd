@@ -1,0 +1,222 @@
+/* AgendaTurnos - hoja de estilos principal */
+
+:root {
+  --azul: #1d4e89;
+  --azul-oscuro: #12345c;
+  --turquesa: #1f9e89;
+  --fondo: #f5f8fb;
+  --fondo-alterno: #e9f0f6;
+  --texto: #1e2a36;
+  --texto-suave: #556575;
+  --borde: #d3dde7;
+  --ok: #1f9e5a;
+  --medio: #d98e04;
+  --bajo: #c0392b;
+  --radio: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.55;
+}
+
+a { color: var(--azul); }
+
+.contenedor {
+  width: min(1100px, 92%);
+  margin: 0 auto;
+}
+
+/* Cabecera */
+.cabecera {
+  background: var(--azul-oscuro);
+  color: #fff;
+  padding: 14px 0;
+}
+.cabecera__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.marca { display: flex; align-items: center; gap: 12px; }
+.marca__icono {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--turquesa);
+  font-size: 26px; font-weight: 700;
+}
+.marca__nombre { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.marca__bajada { margin: 0; font-size: .85rem; opacity: .85; }
+.menu { display: flex; gap: 18px; flex-wrap: wrap; }
+.menu a { color: #fff; text-decoration: none; font-size: .95rem; }
+.menu a:hover { text-decoration: underline; }
+
+/* Portada */
+.portada {
+  background: linear-gradient(135deg, var(--azul) 0%, var(--turquesa) 100%);
+  color: #fff;
+  padding: 56px 0;
+}
+.portada h1 { margin-top: 0; font-size: 2rem; }
+.portada p { max-width: 720px; }
+.aviso {
+  display: inline-block;
+  background: rgba(255, 255, 255, .15);
+  border-left: 4px solid #fff;
+  padding: 8px 12px;
+  font-size: .9rem;
+}
+
+/* Secciones */
+.seccion { padding: 44px 0; }
+.seccion--alterna { background: var(--fondo-alterno); }
+.seccion h2 { margin-top: 0; color: var(--azul-oscuro); }
+.nota { color: var(--texto-suave); font-size: .92rem; }
+
+/* Tarjetas de especialidades */
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.tarjeta {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--turquesa);
+  border-radius: var(--radio);
+  padding: 16px;
+}
+.tarjeta h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.tarjeta p { margin: 0; color: var(--texto-suave); font-size: .93rem; }
+
+/* Tabla de horarios */
+.tabla-scroll { overflow-x: auto; }
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+.tabla th, .tabla td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+.tabla th { background: var(--azul); color: #fff; font-weight: 600; }
+.cupo {
+  display: inline-block;
+  min-width: 32px;
+  text-align: center;
+  border-radius: 12px;
+  padding: 2px 8px;
+  color: #fff;
+  font-weight: 600;
+}
+.cupo--alto { background: var(--ok); }
+.cupo--medio { background: var(--medio); }
+.cupo--bajo { background: var(--bajo); }
+.cupo--sin { background: #7f8c8d; }
+
+/* Formulario */
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 20px;
+}
+.campo { display: flex; flex-direction: column; gap: 4px; }
+.campo--ancho { grid-column: 1 / -1; }
+.campo label { font-weight: 600; font-size: .92rem; }
+.campo input, .campo select, .campo textarea {
+  padding: 9px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  font: inherit;
+  background: #f1f4f7;
+}
+.boton {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--azul);
+  color: #fff;
+  font: inherit;
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Estado del servicio */
+.estado {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.estado__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 16px;
+}
+.estado__titulo { margin: 0; font-weight: 600; }
+.estado__detalle { margin: 0; color: var(--texto-suave); }
+.punto { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.punto--ok { background: var(--ok); box-shadow: 0 0 0 4px rgba(31, 158, 90, .2); }
+.punto--info { background: var(--azul); box-shadow: 0 0 0 4px rgba(29, 78, 137, .2); }
+
+/* Pie */
+.pie {
+  background: var(--azul-oscuro);
+  color: #cfdbe7;
+  padding: 18px 0;
+  font-size: .88rem;
+  text-align: center;
+}
+
+/* Página de verificación */
+.verificacion {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+.verificacion__caja {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 28px 36px;
+  min-width: 300px;
+}
+.verificacion__caja h1 { margin-top: 0; color: var(--azul-oscuro); }
+.verificacion__estado {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ok);
+}
+.verificacion__datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+}
+.verificacion__datos dt { font-weight: 600; }
+.verificacion__datos dd { margin: 0; }
+
+@media (max-width: 600px) {
+  .portada h1 { font-size: 1.5rem; }
+  .menu { gap: 12px; }
+}

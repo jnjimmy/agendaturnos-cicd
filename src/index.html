@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AgendaTurnos: portal de información y solicitud de horas médicas de la red de centros de atención ambulatoria.">
+  <title>AgendaTurnos | Portal de horas médicas</title>
+  <!-- Ícono vacío: evita que el navegador pida /favicon.ico y genere un 404 que ensucie los logs -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera__fila">
+      <div class="marca">
+        <span class="marca__icono" aria-hidden="true">+</span>
+        <div>
+          <p class="marca__nombre">AgendaTurnos</p>
+          <p class="marca__bajada">Red de Centros de Atención Ambulatoria</p>
+        </div>
+      </div>
+      <nav class="menu" aria-label="Navegación principal">
+        <a href="#especialidades">Especialidades</a>
+        <a href="#horarios">Horarios</a>
+        <a href="#solicitud">Solicitar hora</a>
+        <a href="#estado">Estado del servicio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="portada">
+      <div class="contenedor">
+        <h1>Información y solicitud de horas médicas</h1>
+        <p>Consulta las especialidades disponibles, revisa los bloques horarios de la semana y prepara tu solicitud de atención en cualquiera de nuestros centros.</p>
+        <p class="aviso">Sitio de demostración académica: los horarios son simulados y el formulario no envía ni guarda datos.</p>
+      </div>
+    </section>
+
+    <!-- Especialidades -->
+    <section id="especialidades" class="seccion">
+      <div class="contenedor">
+        <h2>Especialidades</h2>
+        <div class="tarjetas">
+          <article class="tarjeta">
+            <h3>Medicina general</h3>
+            <p>Consultas de morbilidad, controles y derivaciones a especialistas.</p>
+          </article>
+          <article class="tarjeta">
+            <h3>Pediatría</h3>
+            <p>Control de niño sano y atención de cuadros agudos en menores de 15 años.</p>
+          </article>
+          <article class="tarjeta">
+            <h3>Ginecología</h3>
+            <p>Controles preventivos y seguimiento ginecológico.</p>
+          </article>
+          <article class="tarjeta">
+            <h3>Traumatología</h3>
+            <p>Evaluación de lesiones musculoesqueléticas y control posoperatorio.</p>
+          </article>
+          <article class="tarjeta">
+            <h3>Kinesiología</h3>
+            <p>Sesiones de rehabilitación motora y respiratoria.</p>
+          </article>
+          <article class="tarjeta">
+            <h3>Nutrición</h3>
+            <p>Evaluación nutricional y planes de alimentación.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Horarios simulados -->
+    <section id="horarios" class="seccion seccion--alterna">
+      <div class="contenedor">
+        <h2>Horarios disponibles (simulados)</h2>
+        <p class="nota">Semana de referencia. Los cupos son ficticios y no se actualizan en línea.</p>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Especialidad</th>
+                <th scope="col">Centro</th>
+                <th scope="col">Días</th>
+                <th scope="col">Bloque</th>
+                <th scope="col">Cupos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Medicina general</td><td>Centro Norte</td><td>Lunes a viernes</td><td>08:00 – 13:00</td><td><span class="cupo cupo--alto">12</span></td></tr>
+              <tr><td>Medicina general</td><td>Centro Sur</td><td>Lunes a viernes</td><td>14:00 – 19:00</td><td><span class="cupo cupo--medio">6</span></td></tr>
+              <tr><td>Pediatría</td><td>Centro Norte</td><td>Martes y jueves</td><td>09:00 – 12:30</td><td><span class="cupo cupo--medio">5</span></td></tr>
+              <tr><td>Ginecología</td><td>Centro Oriente</td><td>Miércoles</td><td>10:00 – 14:00</td><td><span class="cupo cupo--bajo">2</span></td></tr>
+              <tr><td>Traumatología</td><td>Centro Sur</td><td>Lunes y viernes</td><td>15:00 – 18:00</td><td><span class="cupo cupo--medio">4</span></td></tr>
+              <tr><td>Kinesiología</td><td>Centro Oriente</td><td>Lunes a jueves</td><td>08:30 – 12:30</td><td><span class="cupo cupo--alto">9</span></td></tr>
+              <tr><td>Nutrición</td><td>Centro Norte</td><td>Viernes</td><td>09:00 – 13:00</td><td><span class="cupo cupo--sin">0</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formulario no funcional -->
+    <section id="solicitud" class="seccion">
+      <div class="contenedor">
+        <h2>Solicitud de hora</h2>
+        <p class="nota">Formulario demostrativo: no tiene destino configurado, no envía información y no almacena datos personales.</p>
+        <form class="formulario" onsubmit="return false;" novalidate>
+          <div class="campo">
+            <label for="nombre">Nombre completo</label>
+            <input id="nombre" type="text" placeholder="Ej.: Persona de prueba" disabled>
+          </div>
+          <div class="campo">
+            <label for="especialidad">Especialidad</label>
+            <select id="especialidad" disabled>
+              <option>Medicina general</option>
+              <option>Pediatría</option>
+              <option>Ginecología</option>
+              <option>Traumatología</option>
+              <option>Kinesiología</option>
+              <option>Nutrición</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="centro">Centro</label>
+            <select id="centro" disabled>
+              <option>Centro Norte</option>
+              <option>Centro Sur</option>
+              <option>Centro Oriente</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="fecha">Fecha preferida</label>
+            <input id="fecha" type="date" disabled>
+          </div>
+          <div class="campo campo--ancho">
+            <label for="motivo">Motivo de consulta</label>
+            <textarea id="motivo" rows="3" placeholder="Campo deshabilitado en la versión de demostración" disabled></textarea>
+          </div>
+          <button type="submit" class="boton" disabled>Enviar solicitud (deshabilitado)</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Estado general del servicio -->
+    <section id="estado" class="seccion seccion--alterna">
+      <div class="contenedor">
+        <h2>Estado general del servicio</h2>
+        <div class="estado">
+          <div class="estado__item">
+            <span class="punto punto--ok" aria-hidden="true"></span>
+            <div>
+              <p class="estado__titulo">Portal web</p>
+              <p class="estado__detalle">Operativo</p>
+            </div>
+          </div>
+          <div class="estado__item">
+            <span class="punto punto--ok" aria-hidden="true"></span>
+            <div>
+              <p class="estado__titulo">Ruta de verificación</p>
+              <p class="estado__detalle"><a href="verificacion.html">/verificacion.html</a></p>
+            </div>
+          </div>
+          <div class="estado__item">
+            <span class="punto punto--info" aria-hidden="true"></span>
+            <div>
+              <p class="estado__titulo">Versión publicada</p>
+              <p class="estado__detalle">1.0.0 · entorno de desarrollo</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>AgendaTurnos · Proyecto académico DevOps · Servido con Nginx en un contenedor Docker</p>
+    </div>
+  </footer>
+</body>
+</html>

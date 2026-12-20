@@ -1,0 +1,13 @@
+# Docker Compose de AgendaTurnos (entorno de desarrollo local)
+# Uso:  docker compose up -d --build   |   docker compose ps   |   docker compose down
+services:
+  agendaturnos:
+    # Construye la imagen desde el Dockerfile de la raíz del proyecto
+    build: .
+    # Nombre fijo de la imagen: el job deploy del pipeline reutiliza esta misma imagen ya probada
+    image: agendaturnos-web:1.0.0
+    # Nombre fijo del contenedor para usar "docker logs agendaturnos" y "docker stats agendaturnos"
+    container_name: agendaturnos
+    ports:
+      - "8080:80"   # host:contenedor -> http://localhost:8080
+    restart: unless-stopped

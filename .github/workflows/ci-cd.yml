@@ -1,0 +1,224 @@
+# =====================================================================
+# Pipeline CI/CD de AgendaTurnos
+# Flujo: build -> test -> deploy (simulado en el entorno de desarrollo)
+#   - build : valida la estructura del proyecto y construye la imagen Docker.
+#   - test  : levanta la imagen construida y prueba el contenido y las rutas.
+#   - deploy: solo en push a main; despliega con Docker Compose, verifica y limpia.
+# =====================================================================
+name: CI-CD AgendaTurnos
+
+# ---------------------------------------------------------------------
+# Disparadores (cuándo se ejecuta el workflow)
+#   push         -> cada commit que llega a la rama main (ejecuta build, test y deploy).
+#   pull_request -> cada PR que apunta a main (ejecuta build y test; el deploy se omite).
+#   workflow_dispatch -> permite lanzarlo a mano desde la pestaña Actions.
+# ---------------------------------------------------------------------
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Permisos mínimos: el workflow solo necesita leer el código del repositorio.
+permissions:
+  contents: read
+
+# Si llegan dos ejecuciones para la misma rama, se cancela la anterior
+# para no tener dos despliegues simulados al mismo tiempo.
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+# Variables comunes a todos los jobs (no contienen secretos).
+env:
+  IMAGE_NAME: agendaturnos-web
+  IMAGE_TAG: "1.0.0"
+  CONTAINER_NAME: agendaturnos
+  IMAGE_FILE: agendaturnos-image.tar
+
+jobs:
+  # ===================================================================
+  # JOB 1 - BUILD
+  # Valida que existan los archivos mínimos y que la imagen se construya.
+  # Si falta un archivo, compose.yaml tiene errores o el Dockerfile falla,
+  # el job termina en error y test/deploy NO se ejecutan.
+  # ===================================================================
+  build:
+    name: Build - validar y construir imagen
+    runs-on: ubuntu-latest
+    steps:
+      # Descarga el código del commit que disparó la ejecución.
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # Comprueba la estructura mínima del portafolio. "exit 1" detiene el pipeline.
+      - name: Verificar archivos obligatorios
+        run: |
+          for archivo in src/index.html src/styles.css src/verificacion.html Dockerfile compose.yaml; do
+            if [ ! -f "$archivo" ]; then
+              echo "::error::Falta el archivo obligatorio $archivo"
+              exit 1
+            fi
+            echo "OK -> $archivo"
+          done
+
+      # Valida la sintaxis del archivo de Compose sin levantar contenedores.
+      - name: Validar compose.yaml
+        run: docker compose config --quiet && echo "compose.yaml válido"
+
+      # Construye la imagen del servicio a partir del Dockerfile.
+      - name: Construir imagen Docker
+        run: docker build -t "$IMAGE_NAME:$IMAGE_TAG" .
+
+      - name: Mostrar imagen construida
+        run: docker image ls "$IMAGE_NAME"
+
+      # Exporta la imagen a un archivo .tar para que test y deploy usen
+      # exactamente la misma imagen (cada job corre en una máquina distinta).
+      - name: Exportar imagen
+        run: docker save "$IMAGE_NAME:$IMAGE_TAG" -o "$IMAGE_FILE"
+
+      - name: Publicar imagen como artefacto del workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagen-agendaturnos
+          path: ${{ env.IMAGE_FILE }}
+          retention-days: 1
+
+  # ===================================================================
+  # JOB 2 - TEST
+  # needs: build -> solo empieza si build terminó con éxito.
+  # Levanta la imagen y comprueba contenido, verificacion.html y el 404.
+  # Cualquier comprobación fallida devuelve "exit 1" y bloquea el deploy.
+  # ===================================================================
+  test:
+    name: Test - comprobar contenido y rutas
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Descargar imagen generada en build
+        uses: actions/download-artifact@v4
+        with:
+          name: imagen-agendaturnos
+
+      - name: Cargar imagen en Docker
+        run: docker load -i "$IMAGE_FILE"
+
+      # Contenedor temporal de prueba publicado en el puerto 8080 del runner.
+      - name: Iniciar contenedor de prueba
+        run: docker run -d --name agendaturnos-test -p 8080:80 "$IMAGE_NAME:$IMAGE_TAG"
+
+      # Reintenta hasta 15 veces mientras Nginx termina de iniciar.
+      - name: Esperar que el servicio responda
+        run: curl --silent --fail --retry 15 --retry-delay 2 --retry-connrefused -o /dev/null http://localhost:8080/
+
+      # La página principal debe responder 200 y contener las cuatro secciones exigidas.
+      - name: Probar página principal (contenido)
+        run: |
+          codigo=$(curl -s -o index.html -w "%{http_code}" http://localhost:8080/)
+          echo "Código HTTP de / = $codigo"
+          [ "$codigo" = "200" ] || { echo "::error::La página principal no respondió 200"; exit 1; }
+          for texto in "AgendaTurnos" "Especialidades" "Horarios disponibles" "Solicitud de hora" "Estado general del servicio"; do
+            grep -q "$texto" index.html || { echo "::error::No se encontró: $texto"; exit 1; }
+            echo "Contenido OK -> $texto"
+          done
+
+      - name: Probar hoja de estilos
+        run: |
+          codigo=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/styles.css)
+          echo "Código HTTP de /styles.css = $codigo"
+          [ "$codigo" = "200" ] || { echo "::error::styles.css no disponible"; exit 1; }
+
+      # Ruta de verificación: debe responder 200 y contener "ESTADO: OK".
+      - name: Probar ruta verificacion.html
+        run: |
+          codigo=$(curl -s -o verificacion.html -w "%{http_code}" http://localhost:8080/verificacion.html)
+          echo "Código HTTP de /verificacion.html = $codigo"
+          [ "$codigo" = "200" ] || { echo "::error::verificacion.html no respondió 200"; exit 1; }
+          grep -q "ESTADO: OK" verificacion.html || { echo "::error::verificacion.html no indica ESTADO: OK"; exit 1; }
+          echo "Ruta de verificación OK"
+
+      # Una ruta que no existe debe devolver 404 (y no 200 ni 500).
+      - name: Probar ruta inexistente (404 esperado)
+        run: |
+          codigo=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/ruta-inexistente)
+          echo "Código HTTP de /ruta-inexistente = $codigo"
+          [ "$codigo" = "404" ] || { echo "::error::Se esperaba 404 y se obtuvo $codigo"; exit 1; }
+
+      # if: always() -> se ejecuta aunque una prueba anterior falle, para dejar evidencia.
+      - name: Logs del contenedor de prueba
+        if: always()
+        run: docker logs agendaturnos-test || true
+
+      - name: Eliminar contenedor de prueba
+        if: always()
+        run: docker rm -f agendaturnos-test || true
+
+  # ===================================================================
+  # JOB 3 - DEPLOY (simulado en el entorno de desarrollo)
+  # needs: test -> solo corre si las pruebas pasaron.
+  # if: ...      -> solo en un push a la rama main (en un PR se muestra como "skipped").
+  # Despliega con Docker Compose en el runner, verifica el estado y la ruta
+  # de verificación, registra logs y métricas, y apaga los contenedores.
+  # ===================================================================
+  deploy:
+    name: Deploy - despliegue simulado (desarrollo)
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: desarrollo-simulado
+    steps:
+      # Se necesita compose.yaml, por eso se vuelve a hacer checkout.
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Descargar imagen probada
+        uses: actions/download-artifact@v4
+        with:
+          name: imagen-agendaturnos
+
+      - name: Cargar imagen en Docker
+        run: docker load -i "$IMAGE_FILE"
+
+      # --no-build: se despliega la misma imagen que pasó las pruebas, sin reconstruirla.
+      - name: Levantar servicio (docker compose up -d)
+        run: docker compose up -d --no-build
+
+      - name: Estado de los contenedores (docker compose ps)
+        run: docker compose ps
+
+      # Espera hasta 2 minutos a que el HEALTHCHECK del Dockerfile marque "healthy".
+      # Si queda "unhealthy" o se agota el tiempo, el despliegue se considera fallido.
+      - name: Esperar estado healthy
+        run: |
+          for intento in $(seq 1 24); do
+            estado=$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER_NAME")
+            echo "Intento $intento: estado = $estado"
+            [ "$estado" = "healthy" ] && exit 0
+            [ "$estado" = "unhealthy" ] && { echo "::error::Contenedor unhealthy"; exit 1; }
+            sleep 5
+          done
+          echo "::error::El contenedor no llegó a healthy en el tiempo esperado"
+          exit 1
+
+      - name: Consultar http://localhost:8080/verificacion.html
+        run: |
+          curl -s -i http://localhost:8080/verificacion.html | head -n 12
+          curl -s http://localhost:8080/verificacion.html | grep -q "ESTADO: OK"
+          echo "Despliegue verificado: ESTADO: OK"
+
+      # Evidencia de comportamiento del contenedor desplegado.
+      - name: Registrar logs y métricas
+        run: |
+          echo "----- docker logs -----"
+          docker logs "$CONTAINER_NAME"
+          echo "----- docker stats --no-stream -----"
+          docker stats --no-stream "$CONTAINER_NAME"
+
+      # Finaliza limpiamente aunque un paso anterior haya fallado.
+      - name: Detener y eliminar contenedores (docker compose down)
+        if: always()
+        run: |
+          docker compose down
+          docker compose ps

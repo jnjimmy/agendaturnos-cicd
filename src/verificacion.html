@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>AgendaTurnos | Verificación del servicio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="verificacion">
+  <!--
+    Ruta de verificación del servicio.
+    El pipeline y el HEALTHCHECK del contenedor buscan el texto "ESTADO: OK".
+    Si se cambia ese texto, hay que actualizar también .github/workflows/ci-cd.yml.
+  -->
+  <main class="verificacion__caja">
+    <h1>AgendaTurnos</h1>
+    <p class="verificacion__estado">ESTADO: OK</p>
+    <dl class="verificacion__datos">
+      <dt>Servicio</dt><dd>agendaturnos-web</dd>
+      <dt>Servidor</dt><dd>Nginx (contenedor Docker)</dd>
+      <dt>Versión</dt><dd>1.0.0</dd>
+      <dt>Entorno</dt><dd>Desarrollo (local, puerto 8080)</dd>
+    </dl>
+    <p><a href="index.html">Volver al portal</a></p>
+  </main>
+</body>
+</html>
