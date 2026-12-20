@@ -19,6 +19,8 @@ agendaturnos/
 │   ├── despliegue/           # compose up / ps, navegador, verificacion.html
 │   ├── logs/                 # docker logs
 │   └── metricas/             # docker stats --no-stream
+├── scripts/
+│   └── evidencias-local.ps1  # Ejecuta y guarda toda la evidencia local (Windows)
 ├── Dockerfile                # Imagen nginx:1.27-alpine + HEALTHCHECK
 ├── compose.yaml              # Servicio "agendaturnos" publicado en 8080
 ├── .dockerignore
@@ -60,6 +62,16 @@ docker compose down
 | `deploy` | Después de `test` (`needs: test`) y **solo** en push a `main` | `docker compose up -d`, `docker compose ps`, estado `healthy`, consulta a `verificacion.html`, logs y métricas, `docker compose down` | Contenedor `unhealthy`, tiempo de espera agotado o verificación sin `ESTADO: OK` |
 
 En un pull request, `deploy` aparece como **skipped**: la condición `if` solo lo permite en un push a `main`.
+
+## Evidencia local automatizada (Windows / PowerShell)
+
+Con Docker Desktop abierto, desde la raíz del proyecto:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\evidencias-local.ps1
+```
+
+El script levanta el servicio, espera el estado `healthy`, toma tres mediciones de `docker stats --no-stream` (recién iniciado, tras 20 solicitudes y tras 120 s de reposo), hace los accesos controlados (`/`, `/verificacion.html` y una ruta inexistente), muestra `docker logs` y termina con `docker compose down`. Cada salida queda en `evidencias/` con su hora local.
 
 ## Comandos de monitoreo usados en el informe
 
