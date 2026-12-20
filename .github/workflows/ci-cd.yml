@@ -50,7 +50,7 @@ jobs:
     steps:
       # Descarga el código del commit que disparó la ejecución.
       - name: Checkout del repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Comprueba la estructura mínima del portafolio. "exit 1" detiene el pipeline.
       - name: Verificar archivos obligatorios
@@ -80,7 +80,7 @@ jobs:
         run: docker save "$IMAGE_NAME:$IMAGE_TAG" -o "$IMAGE_FILE"
 
       - name: Publicar imagen como artefacto del workflow
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: imagen-agendaturnos
           path: ${{ env.IMAGE_FILE }}
@@ -98,7 +98,7 @@ jobs:
     needs: build
     steps:
       - name: Descargar imagen generada en build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: imagen-agendaturnos
 
@@ -171,10 +171,10 @@ jobs:
     steps:
       # Se necesita compose.yaml, por eso se vuelve a hacer checkout.
       - name: Checkout del repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Descargar imagen probada
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: imagen-agendaturnos
 
