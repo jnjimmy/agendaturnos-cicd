@@ -1,0 +1,5 @@
+﻿# 2026-12-20 16:37:25
+# docker stats --no-stream
+CONTAINER ID   NAME           CPU %     MEM USAGE / LIMIT    MEM %     NET I/O        BLOCK I/O     PIDS
+9604480bef34   agendaturnos   0.00%     11.28MiB / 7.69GiB   0.14%     14kB / 175kB   0B / 12.3kB   13
+

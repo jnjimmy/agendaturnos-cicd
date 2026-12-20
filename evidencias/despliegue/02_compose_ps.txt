@@ -1,0 +1,5 @@
+﻿# 2026-12-20 16:36:35
+# docker compose ps
+NAME           IMAGE                    COMMAND                  SERVICE        CREATED          STATUS                    PORTS
+agendaturnos   agendaturnos-web:1.0.0   "/docker-entrypoint.ÔÇª"   agendaturnos   28 seconds ago   Up 27 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+

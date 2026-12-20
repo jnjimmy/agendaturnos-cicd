@@ -1,0 +1,12 @@
+﻿# 2026-12-20 16:41:42
+# curl.exe -s -o NUL -w "GET /                  -> HTTP %{http_code}\n" http://localhost:8080/
+GET /                  -> HTTP 200
+
+# 2026-12-20 16:41:42
+# curl.exe -s -o NUL -w "GET /verificacion.html -> HTTP %{http_code}\n" http://localhost:8080/verificacion.html
+GET /verificacion.html -> HTTP 200
+
+# 2026-12-20 16:41:42
+# curl.exe -s -o NUL -w "GET /ruta-inexistente  -> HTTP %{http_code}\n" http://localhost:8080/ruta-inexistente
+GET /ruta-inexistente  -> HTTP 404
+
